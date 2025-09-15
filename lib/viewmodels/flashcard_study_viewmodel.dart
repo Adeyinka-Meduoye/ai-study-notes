@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../services/storage_service.dart';
 import '../models/flashcard.dart';
 
 class FlashcardStudyState {
@@ -27,16 +26,8 @@ class FlashcardStudyState {
 }
 
 class FlashcardStudyViewModel extends StateNotifier<FlashcardStudyState> {
-  final StorageService storageService;
-
-  FlashcardStudyViewModel(this.storageService) : super(FlashcardStudyState()) {
-    _loadFlashcards();
-  }
-
-  Future<void> _loadFlashcards() async {
-    final flashcards = await storageService.getFlashcards();
-    state = state.copyWith(flashcards: flashcards);
-  }
+  FlashcardStudyViewModel(List<Flashcard> flashcards)
+      : super(FlashcardStudyState(flashcards: flashcards));
 
   void nextCard() {
     if (state.currentIndex < state.flashcards.length - 1) {
@@ -50,19 +41,7 @@ class FlashcardStudyViewModel extends StateNotifier<FlashcardStudyState> {
     }
   }
 
-  void toggleFlip() {
+  void flipCard() {
     state = state.copyWith(isFlipped: !state.isFlipped);
-  }
-
-  Future<void> markMastered(bool isMastered) async {
-    final updatedFlashcards = List<Flashcard>.from(state.flashcards);
-    final currentCard = updatedFlashcards[state.currentIndex];
-    updatedFlashcards[state.currentIndex] = Flashcard(
-      currentCard.question,
-      currentCard.answer,
-      isMastered: isMastered,
-    );
-    await storageService.saveFlashcards(updatedFlashcards);
-    state = state.copyWith(flashcards: updatedFlashcards);
   }
 }
