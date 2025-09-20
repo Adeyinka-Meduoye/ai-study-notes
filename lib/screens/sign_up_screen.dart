@@ -1,3 +1,5 @@
+// This file was last updated on Saturday, September 20, 2025
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/providers.dart';
@@ -8,20 +10,35 @@ class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
 
   @override
-  SignUpScreenState createState() => SignUpScreenState();
+  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class SignUpScreenState extends ConsumerState<SignUpScreen> {
-  final _nameController = TextEditingController();
+class _SignUpScreenState extends ConsumerState<SignUpScreen> {
+  // Use TextEditingController for each input field
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
 
   @override
   void dispose() {
-    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signUp() async {
+    final authVM = ref.read(authViewModelProvider.notifier);
+    final success = await authVM.signUp(
+      _nameController.text.trim(),
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+    );
+    if (success) {
+      if (mounted) {
+        Navigator.pop(context); // Navigate back to sign-in screen on success
+      }
+    }
   }
 
   @override
@@ -29,64 +46,98 @@ class SignUpScreenState extends ConsumerState<SignUpScreen> {
     final state = ref.watch(authViewModelProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign Up')),
-      body: SingleChildScrollView(
-        child: Padding(
+      // The Scaffold widget is added here to provide a Material context
+      appBar: AppBar(
+        title: const Text("Sign Up"),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              Image.asset('assets/icons/new_logo.png', height: 100),
+              // Logo and App Name to match the sign-in screen
+              Image.asset(
+                'assets/icons/new_logo.png',
+                height: MediaQuery.of(context).size.width * 0.4,
+                fit: BoxFit.contain,
+              ),
               const SizedBox(height: 20),
-              Text(AppConstants.appName, style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                AppConstants.appName,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 20),
+
+              // Name input field with updated styling
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Name',
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 10),
+
+              // Email input field with updated styling
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Email',
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 10),
+
+              // Password input field with updated styling
               TextField(
                 controller: _passwordController,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  border: OutlineInputBorder(),
-                ),
                 obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
+
+              // Sign Up button with styling to match sign-in screen
               ElevatedButton(
-                onPressed: state.isLoading
-                    ? null
-                    : () async {
-                        await ref.read(authViewModelProvider.notifier).signUp(
-                              _nameController.text,
-                              _emailController.text,
-                              _passwordController.text,
-                            );
-                        if (ref.read(authViewModelProvider).userId != null) {
-                          if (context.mounted){
-                            Navigator.pushReplacementNamed(context, '/home');
-                          }
-                        }
-                      },
-                child: const Text('Sign Up'),
+                onPressed: state.isLoading ? null : _signUp,
+                child: state.isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        'Sign Up',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: Colors.white),
+                      ),
               ),
+              const SizedBox(height: 10),
+
+              // Text to navigate to sign-in screen
               TextButton(
-                onPressed: () => Navigator.pushNamed(context, '/sign-in'),
-                child: const Text('Already have an account? Sign In'),
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Already have an account? Sign in',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
-              if (state.isLoading) const CircularProgressIndicator(),
-              if (state.error != null) ErrorMessage(message: state.error!),
+
+              // Error Message
+              if (state.error != null) ...[
+                const SizedBox(height: 10),
+                ErrorMessage(message: state.error!),
+              ],
             ],
           ),
         ),

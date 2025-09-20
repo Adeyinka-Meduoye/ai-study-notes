@@ -1,60 +1,100 @@
+import 'package:ai_study_notes/providers/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/auth_service.dart';
 
 class AuthState {
   final bool isLoading;
-  final String? error;
   final String? userId;
-  final String? userName; // Add name field
+  final String? userName;
+  final String? error;
 
-  AuthState({
+  const AuthState({
     this.isLoading = false,
-    this.error,
     this.userId,
     this.userName,
+    this.error,
   });
 
   AuthState copyWith({
     bool? isLoading,
-    String? error,
     String? userId,
     String? userName,
+    String? error,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
-      error: error ?? this.error,
       userId: userId ?? this.userId,
       userName: userName ?? this.userName,
+      error: error,
     );
   }
 }
 
 class AuthViewModel extends StateNotifier<AuthState> {
-  AuthViewModel() : super(AuthState());
+  final AuthService _authService;
 
-  Future<void> signIn(String email, String password) async {
+  AuthViewModel(this._authService) : super(const AuthState());
+
+  /// Sign Up
+  Future<bool> signUp(String name, String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      await Future.delayed(const Duration(seconds: 1)); // Mimic API call
-      state = state.copyWith(isLoading: false, userId: 'guest_$email');
+      final user = await _authService.signUp(name, email, password);
+      if (user != null) {
+        state = state.copyWith(
+          isLoading: false,
+          userId: user.uid,
+          userName: user.displayName ?? name,
+        );
+        return true;
+      } else {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Sign up failed. Please try again.',
+        );
+        return false;
+      }
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Sign-in failed: $e');
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
     }
   }
 
-  Future<void> signUp(String name, String email, String password) async {
+  /// Sign In
+  Future<bool> signIn(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      await Future.delayed(const Duration(seconds: 1)); // Mimic API call
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('user_name', name); // Store name locally
-      state = state.copyWith(
-        isLoading: false,
-        userId: 'guest_$email',
-        userName: name,
-      );
+      final user = await _authService.signIn(email, password);
+      if (user != null) {
+        state = state.copyWith(
+          isLoading: false,
+          userId: user.uid,
+          userName: user.displayName ?? user.email,
+        );
+        return true;
+      } else {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'Invalid credentials. Please try again.',
+        );
+        return false;
+      }
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Sign-up failed: $e');
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
     }
+  }
+
+  /// Sign Out
+  Future<void> signOut() async {
+    await _authService.signOut();
+    state = const AuthState();
   }
 }
+
+/// Provider
+final authViewModelProvider =
+    StateNotifierProvider<AuthViewModel, AuthState>((ref) {
+  final authService = ref.watch(authServiceProvider);
+  return AuthViewModel(authService);
+});

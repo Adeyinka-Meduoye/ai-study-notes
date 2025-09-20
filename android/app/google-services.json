@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "1035888639560",
+    "project_id": "aistudynotes",
+    "storage_bucket": "aistudynotes.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035888639560:android:af91cdcc16ef57718ce27d",
+        "android_client_info": {
+          "package_name": "com.example.ai_study_notes"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1035888639560-e6ck1kd3k9v727r1va9t4t1fe91e6tph.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ8sbvGD6ye2kGOqFBeUUPHyuk_5v38jc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1035888639560-e6ck1kd3k9v727r1va9t4t1fe91e6tph.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1035888639560-901bbofs0emjkrugngbf2q7n8j9tqujc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.studynote"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035888639560:android:0fa4a3bb64cdde228ce27d",
+        "android_client_info": {
+          "package_name": "com.example.studynote"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1035888639560-e6ck1kd3k9v727r1va9t4t1fe91e6tph.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ8sbvGD6ye2kGOqFBeUUPHyuk_5v38jc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1035888639560-e6ck1kd3k9v727r1va9t4t1fe91e6tph.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1035888639560-901bbofs0emjkrugngbf2q7n8j9tqujc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.studynote"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

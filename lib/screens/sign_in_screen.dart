@@ -1,3 +1,5 @@
+import 'package:ai_study_notes/providers/navigation_provider.dart';
+import 'package:ai_study_notes/screens/sign_up_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/providers.dart';
@@ -8,10 +10,10 @@ class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
 
   @override
-  SignInScreenState createState() => SignInScreenState();
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
 
-class SignInScreenState extends ConsumerState<SignInScreen> {
+class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -22,60 +24,101 @@ class SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
+  Future<void> _signIn() async {
+    final authVM = ref.read(authViewModelProvider.notifier);
+    final success = await authVM.signIn(
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+    );
+    if (success) {
+      ref.read(navigationProvider.notifier).setIndex(2); // Navigate to Home
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authViewModelProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign In')),
-      body: SingleChildScrollView(
-        child: Padding(
+      appBar: AppBar(
+        title: const Text("Welcome Back"),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              Image.asset('assets/icons/new_logo.png', height: 100), // Add logo
+              Image.asset(
+                'assets/icons/new_logo.png',
+                height: MediaQuery.of(context).size.width * 0.4,
+                fit: BoxFit.contain,
+              ),
               const SizedBox(height: 20),
-              Text(AppConstants.appName, style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                AppConstants.appName,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 20),
+
+              // Email
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Email',
-                  border: OutlineInputBorder(),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 10),
+
+              // Password
               TextField(
                 controller: _passwordController,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                  border: OutlineInputBorder(),
-                ),
                 obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
+
+              // Sign In button
               ElevatedButton(
-                onPressed: state.isLoading
-                    ? null
-                    : () async {
-                        await ref.read(authViewModelProvider.notifier).signIn(
-                              _emailController.text,
-                              _passwordController.text,
-                            );
-                        if (ref.read(authViewModelProvider).userId != null) {
-                          if (context.mounted){
-                            Navigator.pushReplacementNamed(context, '/home');
-                          }
-                        }
-                      },
-                child: const Text('Sign In'),
+                onPressed: state.isLoading ? null : _signIn,
+                child: state.isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : Text(
+                        'Sign In',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: Colors.white),
+                      ),
               ),
+
+              const SizedBox(height: 10),
+
+              // Navigate to Sign Up
               TextButton(
-                onPressed: () => Navigator.pushNamed(context, '/sign-up'),
-                child: const Text('Don’t have an account? Sign Up'),
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (context) => SignUpScreen())),
+                child: Text(
+                  'Don’t have an account? Sign Up',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
               ),
-              if (state.isLoading) const CircularProgressIndicator(),
-              if (state.error != null) ErrorMessage(message: state.error!),
+
+              // Error Message
+              if (state.error != null) ...[
+                const SizedBox(height: 10),
+                ErrorMessage(message: state.error!),
+              ],
             ],
           ),
         ),

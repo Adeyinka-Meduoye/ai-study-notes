@@ -1,15 +1,37 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
 class AuthService {
-  Future<String?> signIn(String email, String password) async {
-    await Future.delayed(const Duration(seconds: 1));
-    return 'guest_$email';
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  Future<User?> signIn(String email, String password) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return credential.user;
+    } on FirebaseAuthException catch (e) {
+      throw Exception('Sign-in failed: ${e.message}');
+    }
   }
 
-  Future<String?> signUp(String name, String email, String password) async {
-    await Future.delayed(const Duration(seconds: 1));
-    return 'guest_$email';
+  Future<User?> signUp(String name, String email, String password) async {
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      // Update user display name with Firebase (optional)
+      await credential.user?.updateDisplayName(name);
+      return credential.user;
+    } on FirebaseAuthException catch (e) {
+      throw Exception('Sign-up failed: ${e.message}');
+    }
   }
 
   Future<void> signOut() async {
-    // Placeholder
+    await _auth.signOut();
   }
+
+  User? get currentUser => _auth.currentUser;
 }

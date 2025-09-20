@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 class UploadButton extends StatelessWidget {
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed; // Ensure it's nullable
   final bool isDisabled;
 
-  const UploadButton({super.key, required this.onPressed, this.isDisabled = false});
+  const UploadButton({super.key, required this.onPressed, required this.isDisabled});
 
   @override
   Widget build(BuildContext context) {
